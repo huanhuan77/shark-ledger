@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta name="app-version" content="dev">
+  <meta name="theme-color" content="#FFD21E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="小鲨记账">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+<meta name="theme-color" content="#FFD60A" />
+<title>小鲨记账</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23FFD60A'/><rect x='9' y='9' width='14' height='3' rx='1.5' fill='%231D2129'/><rect x='9' y='15' width='14' height='3' rx='1.5' fill='%231D2129'/><rect x='9' y='21' width='9' height='3' rx='1.5' fill='%231D2129'/></svg>" />
+</head>
+<body>
+<div class="phone">
+  <header class="head" id="head"></header>
+  <main class="body" id="view"></main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab" data-view="list">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="3.5" width="14" height="17" rx="2.4"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5" stroke-linecap="round"/></svg>
+      <span>明细</span>
+    </button>
+    <button class="tab" data-view="stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M7.8 14.4 10.6 11.2l2 2 3.4-4"/></svg>
+      <span>图表</span>
+    </button>
+    <button class="tab plus" data-view="add" aria-label="记账">
+      <span class="plus-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span>记账</span>
+    </button>
+    <button class="tab" data-view="discover">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.4"/><path d="M4.6 7.6c3.4 1.6 11.4 1.6 14.8 0"/></svg>
+      <span>账单</span>
+    </button>
+    <button class="tab" data-view="me">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="9.6" r="2.8"/><path d="M6.8 18.6c.8-2.6 2.8-3.9 5.2-3.9s4.4 1.3 5.2 3.9"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <!-- 记一笔 -->
+  <section class="sheet hidden" id="sheet">
+    <div class="sheet-top">
+      <div class="sheet-tabs" id="typeTabs">
+        <button data-type="expense" class="on">支出</button>
+        <button data-type="income">收入</button>
+      </div>
+      <button class="sheet-cancel" id="sheetCancel">取消</button>
+    </div>
+    <div class="sheet-cats" id="sheetCats"></div>
+    <div class="sheet-bottom">
+      <div class="sheet-amt">
+        <button class="sheet-del hidden" id="sheetDel">删除</button>
+        <span id="amountNum">0.00</span>
+      </div>
+      <div class="sheet-note"><span>备注：</span><input id="noteInput" maxlength="40" placeholder="点击填写备注" /></div>
+      <div class="keypad" id="keypad">
+        <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+        <button class="k-friendly" data-key="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.6" y="5.4" width="16.8" height="15" rx="2.4"/><path d="M8 3.4v4M16 3.4v4M3.6 10h16.8" stroke-linecap="round"/></svg>今天</button>
+        <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+        <button class="k-op" data-key="plus">+</button>
+        <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+        <button class="k-op" data-key="minus">-</button>
+        <button data-key=".">.</button><button data-key="0">0</button>
+        <button data-key="del" class="k-del"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M9.6 5.4h9a1.8 1.8 0 0 1 1.8 1.8v9.6a1.8 1.8 0 0 1-1.8 1.8h-9L3.4 12Z"/><path d="M12.4 9.4l4.4 5.2M16.8 9.4l-4.4 5.2" stroke-linecap="round"/></svg></button>
+        <button class="k-done" data-key="save">完成</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 月份选择 -->
+  <div class="mp hidden" id="mp">
+    <div class="mp-box">
+      <div class="mp-head">
+        <button data-y="-1">‹</button><b id="mpYear">2026</b><button data-y="1">›</button>
+      </div>
+      <div class="mp-grid" id="mpGrid"></div>
+    </div>
+  </div>
+
+  <!-- 日期滚轮 -->
+  <div class="dp hidden" id="dp">
+    <div class="dp-box">
+      <div class="dp-bar">
+        <button id="dpCancel">取消</button>
+        <b>选择日期</b>
+        <button id="dpOk">确定</button>
+      </div>
+      <div class="dp-wheels">
+        <div class="dp-band"></div>
+        <div class="dp-col" id="dpY"></div>
+        <div class="dp-col" id="dpM"></div>
+        <div class="dp-col" id="dpD"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 预算编辑弹窗 -->
+  <div class="dlg hidden" id="budDlg">
+    <div class="dlg-box">
+      <div class="dlg-title" id="budDlgTitle">设置总预算</div>
+      <div class="dlg-field"><span>预算金额</span><input id="budDlgInput" type="number" inputmode="decimal" placeholder="0.00" /></div>
+      <div class="dlg-acts">
+        <button class="dlg-btn" id="budDlgCancel">取消</button>
+        <button class="dlg-btn primary" id="budDlgSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
